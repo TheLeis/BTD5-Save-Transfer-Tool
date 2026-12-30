@@ -4,7 +4,7 @@ A simple C++ tool for transferring Bloons Tower Defense 5 files between a PC and
 
 ## Requirements
 * A Windows or Linux computer with ADB installed and added to your %PATH%.
-* A rooted Android 11+ device with root access enabled for the shell.
+* A rooted Android 5+ device with root access enabled for the shell.
 
 > Note: This tool does not provide rooting instructions. Please ensure your device is already rooted before use.
 
