@@ -46,3 +46,29 @@ int ADB::hasConnectedDevices() {
     }
     return -1;
 }
+
+QString ADB::getBTD5DataPath() {
+    QString command =
+        "for p in "
+        "/data_mirror/data_ce/null/0/com.ninjakiwi.bloonstd5 "
+        "/data/user/0/com.ninjakiwi.bloonstd5 "
+        "/data/data/com.ninjakiwi.bloonstd5; "
+        "do "
+        "if [ -f \"$p/files/Profile.save\" ]; then "
+        "printf '%s' \"$p\"; "
+        "exit 0; "
+        "fi; "
+        "done; "
+        "printf '__BTD5_NOT_FOUND__';";
+
+    QString output = executeADBCommandResult({
+                                                 "shell",
+                                                 "su -c '" + command + "'"
+                                             }).trimmed();
+
+    if (output == "__BTD5_NOT_FOUND__" || output.isEmpty()) {
+        return QString();
+    }
+
+    return output;
+}

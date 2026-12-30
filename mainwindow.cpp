@@ -142,35 +142,55 @@ void MainWindow::getPCSaveFile()
 }
 
 void MainWindow::PCToMobile() {
-    if (mobileIsReady()) {
-        QSaveFile file("PC_Profile.save");
-        if (!file.open(QIODevice::WriteOnly)) {
-            qWarning() << "Failed to open file for writing:" << file.errorString();
-            return;
-        }
-        file.write(PCSave);
-        file.commit();
-        ADB::executeADBCommand({"push", "PC_Profile.save", "data/local/tmp/"});
-        ADB::executeADBCommand({"shell", "su -c mv /data/local/tmp/PC_Profile.save /data_mirror/data_ce/null/0/com.ninjakiwi.bloonstd5/files/Profile.save"});
-        QFile::remove("PC_Profile.save");
-        QMessageBox::information(nullptr,
-                                 "Save data transferred successfully!",
-                                 "Your PC save has been transferred to your mobile.");
-        this->close();
+    if (!mobileIsReady()) {
+        return;
     }
+    QSaveFile file("PC_Profile.save");
+    if (!file.open(QIODevice::WriteOnly)) {
+        qWarning() << "Failed to open file for writing:" << file.errorString();
+        return;
+    }
+    file.write(PCSave);
+    file.commit();
+    QString dataPath = ADB::getBTD5DataPath();
+    if (dataPath.isEmpty()) {
+        QMessageBox::critical(nullptr,
+                              "Error",
+                              "Could not locate the BTD5 save directory.");
+        return;
+    }
+    ADB::executeADBCommand({ "push", "PC_Profile.save", "/data/local/tmp/PC_Profile.save"});
+    ADB::executeADBCommand({ "shell", "su -c mv /data/local/tmp/PC_Profile.save \"" + dataPath + "/files/Profile.save\"" });
+    QFile::remove("PC_Profile.save");
+    QMessageBox::information(nullptr,
+        "Save data transferred successfully!",
+        "Your PC save has been transferred to your mobile.");
+    this->close();
 }
 
 // Mobile save operations
 void MainWindow::getMobileSaveFile()
 {
-    if (mobileIsReady()) {
-        mobileSave = ADB::executeADBCommand({"exec-out", "su -c cat /data_mirror/data_ce/null/0/com.ninjakiwi.bloonstd5/files/Profile.save"});
-        QPair<QString, QString> mobileData = getSaveFileData(mobileSave);
-        setMobileText(mobileData.first, mobileData.second);
-        disconnect(ui->mobile_button, &QPushButton::clicked, this, &MainWindow::getMobileSaveFile);
-        ui->mobile_button->setText("Mobile -> PC");
-        connect(ui->mobile_button, &QPushButton::clicked, this, &MainWindow::mobileToPC);
+    if (!mobileIsReady()) {
+        return;
     }
+    QString dataPath = ADB::getBTD5DataPath();
+    if (dataPath.isEmpty()) {
+        QMessageBox::critical(nullptr,
+                                "Error",
+                                "Could not locate the BTD5 save directory.");
+        return;
+    }
+
+    mobileSave = ADB::executeADBCommand({
+        "exec-out",
+        "su -c cat \"" + dataPath + "/files/Profile.save\""
+    });
+    QPair<QString, QString> mobileData = getSaveFileData(mobileSave);
+    setMobileText(mobileData.first, mobileData.second);
+    disconnect(ui->mobile_button, &QPushButton::clicked, this, &MainWindow::getMobileSaveFile);
+    ui->mobile_button->setText("Mobile -> PC");
+    connect(ui->mobile_button, &QPushButton::clicked, this, &MainWindow::mobileToPC);
 }
 
 void MainWindow::mobileToPC() {
