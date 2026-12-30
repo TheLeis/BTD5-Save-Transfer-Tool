@@ -45,6 +45,12 @@ jobs:
             --dir package `
             package/BTD5-Save-Transfer-Tool.exe
 
+          # Deploy the Windows platform plugin explicitly
+          New-Item -ItemType Directory -Force -Path package/platforms
+          Copy-Item `
+            "$env:QT_ROOT_DIR/plugins/platforms/qwindows.dll" `
+            package/platforms/
+
       - name: Package
         shell: pwsh
         run: |
