@@ -15,30 +15,29 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets LinguistTools)
 set(TS_FILES BTD5-Save-Transfer-Tool_es_US.ts)
 
 set(PROJECT_SOURCES
-        main.cpp
-        mainwindow.cpp
-        mainwindow.h
-        mainwindow.ui
-        ${TS_FILES}
+    main.cpp
+    mainwindow.cpp
+    mainwindow.h
+    mainwindow.ui
+
+    dgutil.cpp
+    dgutil.h
+
+    adb.cpp
+    adb.h
+
+    outlinelabel.cpp
+    outlinelabel.h
+
+    resources.qrc
+    ${TS_FILES}
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_add_executable(BTD5-Save-Transfer-Tool
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
-        resources.qrc
-        dgutil.h
-        dgutil.cpp
-        adb.h
-        adb.cpp
-        outlinelabel.h
-        outlinelabel.cpp
-
     )
-# Define target properties for Android with Qt 6 as:
-#    set_property(TARGET BTD5-Save-Transfer-Tool APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
-#                 ${CMAKE_CURRENT_SOURCE_DIR}/android)
-# For more information, see https://doc.qt.io/qt-6/qt-add-executable.html#target-creation
 
     qt_create_translation(QM_FILES ${CMAKE_SOURCE_DIR} ${TS_FILES})
 else()
@@ -46,8 +45,6 @@ else()
         add_library(BTD5-Save-Transfer-Tool SHARED
             ${PROJECT_SOURCES}
         )
-# Define properties for Android with Qt 5 after find_package() calls as:
-#    set(ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/android")
     else()
         add_executable(BTD5-Save-Transfer-Tool
             ${PROJECT_SOURCES}
