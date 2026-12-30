@@ -23,6 +23,19 @@ jobs:
           target: 'desktop'
           modules: ''
 
+      - name: Locate Qt platform plugin
+        shell: pwsh
+        run: |
+          Write-Host "QT_ROOT_DIR: $env:QT_ROOT_DIR"
+          Write-Host "QT_PLUGIN_PATH: $env:QT_PLUGIN_PATH"
+
+          Write-Host "`nSearching for qwindows.dll..."
+          Get-ChildItem "$env:QT_ROOT_DIR" -Filter qwindows.dll -Recurse |
+            Select-Object -ExpandProperty FullName
+
+          Write-Host "`nExpected plugin:"
+          Test-Path "$env:QT_PLUGIN_PATH/platforms/qwindows.dll"
+
       - name: Configure CMake
         run: >
           cmake -S . -B build
@@ -46,10 +59,14 @@ jobs:
             package/BTD5-Save-Transfer-Tool.exe
 
           # Deploy the Windows platform plugin explicitly
+          $plugin = Join-Path $env:QT_PLUGIN_PATH "platforms/qwindows.dll"
+
+          if (!(Test-Path $plugin)) {
+              throw "qwindows.dll not found at: $plugin"
+          }
+
           New-Item -ItemType Directory -Force -Path package/platforms
-          Copy-Item `
-            "$env:QT_ROOT_DIR/plugins/platforms/qwindows.dll" `
-            package/platforms/
+          Copy-Item $plugin package/platforms/qwindows.dll
 
       - name: Package
         shell: pwsh
