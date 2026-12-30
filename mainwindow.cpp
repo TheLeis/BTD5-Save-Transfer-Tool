@@ -6,9 +6,11 @@
 #include <QJsonObject>
 #include <QJsonParseError>
 #include <QMessageBox>
+#include <QComboBox>
 #include <QSaveFile>
 
 #include "adb.h"
+#include "iosbackend.h"
 #include "dgutil.h"
 #include "mainwindow.h"
 #include "outlinelabel.h"
@@ -22,6 +24,8 @@ MainWindow::MainWindow(QWidget *parent)
     this->setFixedSize(this->size());
 
     setTextColors();
+    ui->mobile_platform->addItem("Android (ADB)", "android");
+    ui->mobile_platform->addItem("iOS (jailbreak)", "ios");
     connect(ui->mobile_button, &QPushButton::clicked, this, &MainWindow::getMobileSaveFile);
     connect(ui->pc_button, &QPushButton::clicked, this, &MainWindow::getPCSaveFile);
 }
@@ -78,6 +82,9 @@ QPair<QString, QString> MainWindow::getSaveFileData(QByteArray save) {
 
 // Mobile operations
 bool MainWindow::mobileIsReady() {
+    if (ui->mobile_platform->currentData().toString() == "ios") {
+        return true;
+    }
     if (ADB::hasConnectedDevices() == -1) {
         QMessageBox::critical(nullptr,
                               "Error",
@@ -145,6 +152,24 @@ void MainWindow::PCToMobile() {
     if (!mobileIsReady()) {
         return;
     }
+    if (ui->mobile_platform->currentData().toString() == "ios") {
+        if (QMessageBox::question(this, "Replace iOS save",
+                                  "Make sure Bloons TD 5 is completely closed on the iOS device before continuing.\n\n"
+                                  "Continue with the save replacement?",
+                                  QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
+            return;
+        }
+        QString error;
+        if (!IOSBackend::writeSave(this, PCSave, &error)) {
+            QMessageBox::critical(this, "iOS transfer failed", error);
+            return;
+        }
+        QMessageBox::information(this, "Save data transferred successfully!",
+                                 "Your PC save has been transferred to the jailbroken iOS device.\n"
+                                 "A backup of the previous Profile.save was retained in the game container.");
+        this->close();
+        return;
+    }
     QSaveFile file("PC_Profile.save");
     if (!file.open(QIODevice::WriteOnly)) {
         qWarning() << "Failed to open file for writing:" << file.errorString();
@@ -172,6 +197,19 @@ void MainWindow::PCToMobile() {
 void MainWindow::getMobileSaveFile()
 {
     if (!mobileIsReady()) {
+        return;
+    }
+    if (ui->mobile_platform->currentData().toString() == "ios") {
+        QString error;
+        if (!IOSBackend::readSave(this, &mobileSave, &error)) {
+            QMessageBox::critical(this, "iOS transfer failed", error);
+            return;
+        }
+        QPair<QString, QString> mobileData = getSaveFileData(mobileSave);
+        setMobileText(mobileData.first, mobileData.second);
+        disconnect(ui->mobile_button, &QPushButton::clicked, this, &MainWindow::getMobileSaveFile);
+        ui->mobile_button->setText("Mobile -> PC");
+        connect(ui->mobile_button, &QPushButton::clicked, this, &MainWindow::mobileToPC);
         return;
     }
     QString dataPath = ADB::getBTD5DataPath();
