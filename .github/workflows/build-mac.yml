@@ -1,5 +1,14 @@
 
-  build-macos:
+name: Build macOS Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
     runs-on: macos-15-intel
 
     steps:
