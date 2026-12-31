@@ -57,6 +57,12 @@ else()
     qt5_create_translation(QM_FILES ${CMAKE_SOURCE_DIR} ${TS_FILES})
 endif()
 
+if(APPLE)
+    set_target_properties(BTD5-Save-Transfer-Tool PROPERTIES
+        MACOSX_BUNDLE TRUE
+    )
+endif()
+
 target_include_directories(BTD5-Save-Transfer-Tool
     PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}
 )

@@ -1,0 +1,53 @@
+
+  build-macos:
+    runs-on: macos-15-intel
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install dependencies
+        run: |
+          brew install libusbmuxd libssh2 libplist pkgconf
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '5.15.2'
+          arch: 'clang_64'
+          target: 'desktop'
+          modules: ''
+
+      - name: Configure CMake
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Deploy Qt
+        run: |
+          macdeployqt build/BTD5-Save-Transfer-Tool.app
+
+      - name: Package
+        run: |
+          hdiutil create \
+            -volname "BTD5 Save Transfer Tool" \
+            -srcfolder build/BTD5-Save-Transfer-Tool.app \
+            -ov \
+            -format UDZO \
+            BTD5-Save-Transfer-Tool-macOS.dmg
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: BTD5-Save-Transfer-Tool-macOS
+          path: BTD5-Save-Transfer-Tool-macOS.dmg
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: BTD5-Save-Transfer-Tool-macOS.dmg
