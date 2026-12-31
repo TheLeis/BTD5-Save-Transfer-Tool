@@ -48,6 +48,8 @@ void MainWindow::setTextColors() {
     ui->pc_mm->setOutlineColor(QColor(53, 120, 0));
     ui->mobile_mm->setTextColor(QColor(94, 214, 0));
     ui->mobile_mm->setOutlineColor(QColor(53, 120, 0));
+    ui->mobile_os->setTextColor(QColor(88, 183, 240));
+    ui->mobile_os->setOutlineColor(QColor(23, 62, 88));
 }
 
 // UI functions

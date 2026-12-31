@@ -46,7 +46,7 @@ public:
             m_proxy.start(QStringLiteral("iproxy"), {QStringLiteral("2222:22")});
             if (!m_proxy.waitForStarted(5000)) {
                 *error = QStringLiteral("Could not start iproxy. Install libusbmuxd and ensure iproxy is in PATH.\n\n")
-                         + m_proxy.errorString();
+                + m_proxy.errorString();
                 return false;
             }
         }
@@ -54,7 +54,7 @@ public:
         m_socket.connectToHost(host, static_cast<quint16>(port));
         if (!m_socket.waitForConnected(10000)) {
             *error = QStringLiteral("Could not connect to the iPhone over USB. Check that it is connected, trusted, and has an SSH server running.\n\n")
-                     + m_socket.errorString();
+            + m_socket.errorString();
             return false;
         }
 
@@ -102,15 +102,15 @@ public:
 
         bool accepted = false;
         const QString username = QInputDialog::getText(m_parent, QStringLiteral("iPhone SSH login"),
-                                                         QStringLiteral("SSH username:"), QLineEdit::Normal,
-                                                         QStringLiteral("mobile"), &accepted).trimmed();
+                                                       QStringLiteral("SSH username:"), QLineEdit::Normal,
+                                                       QStringLiteral("mobile"), &accepted).trimmed();
         if (!accepted || username.isEmpty()) {
             *error = QStringLiteral("SSH login cancelled.");
             return false;
         }
         const QString password = QInputDialog::getText(m_parent, QStringLiteral("iPhone SSH login"),
-                                                        QStringLiteral("SSH password:"), QLineEdit::Password,
-                                                        QString(), &accepted);
+                                                       QStringLiteral("SSH password:"), QLineEdit::Password,
+                                                       QString(), &accepted);
         if (!accepted) {
             *error = QStringLiteral("SSH login cancelled.");
             return false;
@@ -141,7 +141,7 @@ public:
         QString result;
         while (true) {
             const int count = libssh2_sftp_readdir_ex(directory, name, sizeof(name) - 1,
-                                                       longEntry, sizeof(longEntry) - 1, nullptr);
+                                                      longEntry, sizeof(longEntry) - 1, nullptr);
             if (count <= 0)
                 break;
             name[count] = '\0';
@@ -157,8 +157,8 @@ public:
             plist_t plist = nullptr;
             plist_format_t plistFormat = PLIST_FORMAT_NONE;
             const plist_err_t plistError = plist_from_memory(metadata.constData(),
-                                                              static_cast<uint32_t>(metadata.size()),
-                                                              &plist, &plistFormat);
+                                                             static_cast<uint32_t>(metadata.size()),
+                                                             &plist, &plistFormat);
             if (plistError != PLIST_ERR_SUCCESS || !plist) {
                 if (plist)
                     plist_free(plist);
@@ -220,8 +220,8 @@ public:
             return false;
         const QString temporaryPath = path + QStringLiteral(".btd5-transfer-tmp");
         LIBSSH2_SFTP_HANDLE *file = libssh2_sftp_open(m_sftp, temporaryPath.toUtf8().constData(),
-                                                       LIBSSH2_FXF_WRITE | LIBSSH2_FXF_CREAT | LIBSSH2_FXF_TRUNC,
-                                                       LIBSSH2_SFTP_S_IRUSR | LIBSSH2_SFTP_S_IWUSR);
+                                                      LIBSSH2_FXF_WRITE | LIBSSH2_FXF_CREAT | LIBSSH2_FXF_TRUNC,
+                                                      LIBSSH2_SFTP_S_IRUSR | LIBSSH2_SFTP_S_IWUSR);
         if (!file) {
             *error = QStringLiteral("Could not create a temporary save in the BTD5 container. Check write permissions.");
             return false;
@@ -229,7 +229,7 @@ public:
         int offset = 0;
         while (offset < save.size()) {
             const ssize_t written = libssh2_sftp_write(file, save.constData() + offset,
-                                                        static_cast<size_t>(save.size() - offset));
+                                                       static_cast<size_t>(save.size() - offset));
             if (written <= 0) {
                 libssh2_sftp_close(file);
                 libssh2_sftp_unlink(m_sftp, temporaryPath.toUtf8().constData());
@@ -253,8 +253,8 @@ public:
         const QByteArray encodedTemporary = temporaryPath.toUtf8();
         LIBSSH2_SFTP_ATTRIBUTES existingAttributes;
         const bool originalExists = libssh2_sftp_stat_ex(m_sftp, encodedPath.constData(),
-                                                          static_cast<unsigned int>(encodedPath.size()),
-                                                          LIBSSH2_SFTP_STAT, &existingAttributes) == 0;
+                                                         static_cast<unsigned int>(encodedPath.size()),
+                                                         LIBSSH2_SFTP_STAT, &existingAttributes) == 0;
         if (originalExists && libssh2_sftp_rename_ex(m_sftp, encodedPath.constData(), static_cast<unsigned int>(encodedPath.size()),
                                                      encodedBackup.constData(), static_cast<unsigned int>(encodedBackup.size()),
                                                      LIBSSH2_SFTP_RENAME_ATOMIC | LIBSSH2_SFTP_RENAME_NATIVE) != 0) {
